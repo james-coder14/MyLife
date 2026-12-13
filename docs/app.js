@@ -19,7 +19,7 @@ function initFirebase() {
 }
 
 // ---------- Screens ----------
-var SCREENS = ["loading-screen", "auth-screen", "home-screen", "detail-screen", "account-screen", "vault-screen"];
+var SCREENS = ["loading-screen", "auth-screen", "home-screen", "detail-screen", "account-screen", "vault-screen", "mail-screen", "settings-screen"];
 function showScreen(id) {
   SCREENS.forEach(function (s) { $(s).classList.toggle("hidden", s !== id); });
   window.scrollTo(0, 0);
@@ -90,7 +90,7 @@ function handleAuth(e) {
   if (busy || !auth) return;
 
   var name = $("auth-name").value.trim();
-  var email = $("auth-email").value.trim();
+  var email = $("auth-email").value.trim().toLowerCase();
   var password = $("auth-password").value;
 
   showAuthError("");
@@ -122,7 +122,7 @@ function handleAuth(e) {
 
 function sendReset(e) {
   e.preventDefault();
-  var email = $("auth-email").value.trim();
+  var email = $("auth-email").value.trim().toLowerCase();
   showAuthError("");
   showAuthInfo("");
   if (!isValidEmail(email)) {
@@ -149,6 +149,7 @@ function renderUser(user) {
 
 function showHome(user) {
   currentUser = user;
+  (window.myLifeSignInHooks || []).forEach(function (fn) { fn(user); });
   renderUser(user);
   showScreen("home-screen");
   send("core.status");
@@ -168,6 +169,7 @@ var FEATURES = {
 
 function openFeature(view) {
   if (view === "vault" && window.openVault) { window.openVault(); return; }
+  if (view === "mail" && window.openMail) { window.openMail(); return; }
   var f = FEATURES[view];
   if (!f) return;
   $("detail-title").textContent = f.title;
@@ -208,7 +210,7 @@ function saveName(e) {
 
 function changeEmail(e) {
   e.preventDefault();
-  var email = $("edit-email").value.trim();
+  var email = $("edit-email").value.trim().toLowerCase();
   var password = $("email-password").value;
   if (!isValidEmail(email)) { setMsg("email-msg", "Enter a valid email address."); return; }
   if (!password) { setMsg("email-msg", "Enter your current password to change your email."); return; }
@@ -286,7 +288,6 @@ function markWebPreview() {
   if (!hasNative) {
     $("core-status").textContent = "Web preview";
     $("vault-count").textContent = "Native only";
-    $("mail-count").textContent = "Soon";
     $("chat-count").textContent = "Soon";
   }
 }
@@ -322,8 +323,9 @@ $("password-form").addEventListener("submit", changePassword);
 $("delete-form").addEventListener("submit", deleteAccount);
 $("account-signout").addEventListener("click", function () { auth.signOut(); });
 
-// Let vault.js know when the user changes so it can reset its state.
-window.onMyLifeUserChange = null;
+
+
+$("settings-btn").addEventListener("click", function () { if (window.openSettings) window.openSettings(); });
 
 // ---------- Start ----------
 if (typeof firebase === "undefined") {
@@ -335,7 +337,7 @@ if (typeof firebase === "undefined") {
       showHome(user);
     } else {
       currentUser = null;
-      if (window.onMyLifeUserChange) { window.onMyLifeUserChange(); }
+      (window.myLifeSignOutHooks || []).forEach(function (fn) { fn(); });
       $("auth-password").value = "";
       showScreen("auth-screen");
       setMode("signin");

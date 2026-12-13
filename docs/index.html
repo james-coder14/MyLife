@@ -47,6 +47,7 @@
   <section id="home-screen" class="screen hidden">
     <header class="topbar">
       <div class="brand"><span class="brand-logo" aria-hidden="true">&#9729;</span> MyLife</div>
+      <button id="settings-btn" class="icon-btn" aria-label="Settings">&#9881;</button>
       <button id="avatar-btn" class="avatar" aria-label="Account and profile">
         <span id="avatar-initials">?</span>
       </button>
@@ -229,6 +230,105 @@
     </main>
   </section>
 
+  <!-- Mail -->
+  <section id="mail-screen" class="screen hidden">
+    <header class="topbar">
+      <button id="mail-back" class="link">&#8249; Home</button>
+      <h1>Mail</h1>
+      <button id="mail-compose-btn" class="link">Compose</button>
+    </header>
+    <main class="mail">
+      <div id="mail-list-view">
+        <div class="segmented">
+          <button id="tab-inbox" class="seg active" type="button">Inbox</button>
+          <button id="tab-sent" class="seg" type="button">Sent</button>
+        </div>
+        <div id="mail-list" class="glass group"></div>
+        <p id="mail-msg" class="form-msg"></p>
+        <p class="muted vault-hint">Mail is delivered between MyLife accounts. Recipients see it after they sign in with that address.</p>
+      </div>
+
+      <div id="mail-read-view" class="hidden">
+        <div class="glass group read-box">
+          <h2 id="read-subject"></h2>
+          <p class="muted" id="read-meta"></p>
+          <div id="read-body" class="read-body"></div>
+        </div>
+        <div class="editor-actions">
+          <button id="read-back" class="link" type="button">Back</button>
+          <button id="read-reply" class="primary small" type="button">Reply</button>
+        </div>
+      </div>
+
+      <div id="mail-compose-view" class="hidden">
+        <form class="glass group" id="compose-form" novalidate>
+          <label class="row"><span>To</span><input id="compose-to" type="email" placeholder="name@example.com" autocomplete="off"></label>
+          <label class="row"><span>Subject</span><input id="compose-subject" type="text" maxlength="200" placeholder="Subject"></label>
+          <label class="note-body-label"><textarea id="compose-body" rows="12" maxlength="20000" placeholder="Write your message..."></textarea></label>
+          <div class="editor-actions">
+            <button type="button" id="compose-cancel" class="link">Cancel</button>
+            <button type="submit" class="primary small">Send</button>
+          </div>
+          <p class="form-msg" id="compose-msg"></p>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings-screen" class="screen hidden">
+    <header class="topbar">
+      <button id="settings-back" class="link">&#8249; Home</button>
+      <h1>Settings</h1>
+      <span class="spacer"></span>
+    </header>
+    <main class="settings">
+      <h3 class="section-title">Appearance</h3>
+      <div class="glass group">
+        <label class="row"><span>Theme</span>
+          <select id="set-theme">
+            <option value="system">System</option>
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+        <label class="row check-row"><span>Show status bar</span>
+          <input id="set-status" type="checkbox">
+        </label>
+      </div>
+
+      <h3 class="section-title">Mail</h3>
+      <div class="glass group">
+        <label class="note-body-label"><span class="muted">Signature (added to new messages)</span>
+          <textarea id="set-signature" rows="3" maxlength="300" placeholder="Sent from MyLife"></textarea>
+        </label>
+      </div>
+
+      <h3 class="section-title">Vault</h3>
+      <div class="glass group">
+        <label class="row"><span>Sort notes</span>
+          <select id="set-sort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="title">Title A to Z</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="settings-actions">
+        <button id="settings-save" class="primary small" type="button">Save Settings</button>
+      </div>
+      <p class="form-msg" id="settings-msg"></p>
+
+      <h3 class="section-title">About</h3>
+      <div class="glass group about">
+        <div class="row"><span>App</span><span class="muted">MyLife web 0.3</span></div>
+        <div class="row"><span>Accounts</span><span class="muted">Firebase Authentication</span></div>
+        <div class="row"><span>Storage</span><span class="muted">Firestore (free plan)</span></div>
+      </div>
+    </main>
+  </section>
+
   <!-- Firebase (pinned version) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -236,5 +336,7 @@
   <script src="firebase-config.js"></script>
   <script src="app.js"></script>
   <script src="vault.js"></script>
+  <script src="settings.js"></script>
+  <script src="mail.js"></script>
 </body>
 </html>

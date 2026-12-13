@@ -56,7 +56,18 @@
     return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
 
+  function sortNotes() {
+    var mode = (window.MyLifePrefs && window.MyLifePrefs.vaultSort) || "newest";
+    notes.sort(function (a, b) {
+      if (mode === "title") { return (a.title || "").localeCompare(b.title || ""); }
+      var ta = a.updatedAt && a.updatedAt.toMillis ? a.updatedAt.toMillis() : Date.now();
+      var tb = b.updatedAt && b.updatedAt.toMillis ? b.updatedAt.toMillis() : Date.now();
+      return mode === "oldest" ? ta - tb : tb - ta;
+    });
+  }
+
   function renderList() {
+    sortNotes();
     var list = $("vault-list");
     list.innerHTML = "";
     if (notes.length === 0) {
@@ -168,11 +179,12 @@
   $("note-form").addEventListener("submit", saveNote);
 
   // Reset when someone signs out.
-  window.onMyLifeUserChange = function () {
+  window.myLifeSignOutHooks = window.myLifeSignOutHooks || [];
+  window.myLifeSignOutHooks.push(function () {
     notes = [];
     currentId = null;
     $("vault-list").innerHTML = "";
-  };
+  });
 
   window.openVault = openVault;
 })();

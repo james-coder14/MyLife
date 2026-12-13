@@ -198,3 +198,69 @@ input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 }
 #note-body::placeholder, #note-title::placeholder { color: #6b7280; }
 .editor-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 12px 0 14px; }
+
+/* Icon button (settings gear) */
+.icon-btn { background: none; border: none; color: var(--text); font-size: 20px; padding: 4px 8px; margin-right: 6px; }
+.topbar > div:last-child { display: flex; align-items: center; }
+
+/* Segmented control (Mail tabs) */
+.segmented { display: flex; background: rgba(255,255,255,0.08); border-radius: 10px; padding: 3px; margin: 4px 0 12px; }
+.seg { flex: 1; background: none; border: none; color: var(--muted); padding: 8px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.seg.active { background: rgba(255,255,255,0.18); color: var(--text); }
+
+/* Mail list */
+.mail, .settings { max-width: 640px; margin: 0 auto; padding: 20px; padding-bottom: 60px; }
+.mail-row {
+  width: 100%; display: flex; gap: 12px; align-items: flex-start;
+  background: none; border: none; color: var(--text); text-align: left;
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+}
+.mail-row:last-child { border-bottom: none; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: 0 0 9px; }
+.dot.off { background: transparent; }
+.mail-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mail-main .who { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-main .subj { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-main .snip { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-date { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+.read-box { padding: 20px; }
+.read-box h2 { font-size: 20px; margin-bottom: 6px; }
+.read-body { white-space: pre-wrap; line-height: 1.5; font-size: 15px; margin-top: 14px; word-wrap: break-word; }
+
+/* Settings */
+.settings-actions { display: flex; justify-content: flex-end; margin: 14px 0 4px; }
+.check-row input[type="checkbox"] { width: 22px; height: 22px; justify-self: end; }
+select {
+  font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(0,0,0,0.35); color: var(--text); width: 100%;
+}
+.settings textarea {
+  width: 100%; background: transparent; border: none; color: var(--text);
+  font: inherit; font-size: 15px; resize: vertical; outline: none; padding: 6px 0;
+}
+.about .row { grid-template-columns: 1fr auto; }
+
+/* Status bar can be hidden from Settings */
+html.hide-status .status-row { display: none; }
+
+/* Light theme (set in Settings) */
+html[data-theme="light"] {
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --line: rgba(0,0,0,0.12);
+  --glass: rgba(255,255,255,0.7);
+}
+html[data-theme="light"] body {
+  background: linear-gradient(180deg, #eaf1ff 0%, #f5f5f7 100%);
+  color: var(--text);
+}
+html[data-theme="light"] .topbar { background: rgba(245,245,247,0.8); }
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] .settings textarea { background: rgba(255,255,255,0.8); color: var(--text); }
+html[data-theme="light"] .pill { background: rgba(0,0,0,0.06); color: var(--text); }
+html[data-theme="light"] .segmented { background: rgba(0,0,0,0.06); }
+html[data-theme="light"] .seg.active { background: #fff; color: var(--text); }
+html[data-theme="light"] .icon-btn { color: var(--text); }
+html[data-theme="light"] .auth-box h1, html[data-theme="light"] .logo-big { color: var(--text); }
