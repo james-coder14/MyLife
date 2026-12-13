@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyLife</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>MyLife</h1></header>
+
+  <main id="home">
+    <section class="card" data-view="core">
+      <h2>MyLife Core</h2><p>Sync</p>
+      <span id="core-status" class="badge">Checking...</span>
+    </section>
+    <section class="card" data-view="vault">
+      <h2>MyLife Vault</h2><p>Drive</p>
+      <span class="badge" id="vault-count">0 files</span>
+    </section>
+    <section class="card" data-view="mail">
+      <h2>MyLife Mail</h2><p>Email</p>
+      <span class="badge" id="mail-count">0 messages</span>
+    </section>
+    <section class="card" data-view="chat">
+      <h2>MyLife Chat</h2><p>Messages</p>
+      <span class="badge" id="chat-count">0 chats</span>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

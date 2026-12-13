@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<qnx xmlns="http://www.qnx.com/schemas/application/1.0">
+  <id>com.mylife.app</id>
+  <name>MyLife</name>
+  <versionNumber>0.1.0</versionNumber>
+  <buildId>1</buildId>
+  <description>MyLife: Core (Sync), Vault (Drive), Mail, and Chat.</description>
+  <author>MyLife</author>
+  <initialWindow>
+    <systemChrome>none</systemChrome>
+    <transparent>false</transparent>
+    <autoOrients>false</autoOrients>
+  </initialWindow>
+  <action system="true">run_native</action>
+  <asset path="assets">assets</asset>
+  <asset path="qml">qml</asset>
+  <asset path="icon-115.png">icon-115.png</asset>
+</qnx>
