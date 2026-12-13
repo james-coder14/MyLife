@@ -1,49 +1,33 @@
-// MyLife web layer. Works in modern browsers and in the BB10 WebView.
-// Demo accounts live in localStorage. This is NOT a secure account system.
+// MyLife web layer. Accounts use Firebase Authentication (Email/Password).
+// Requires a modern browser. The old BB10 browser cannot run Firebase.
 
-var USERS_KEY = "mylife.users";
-var SESSION_KEY = "mylife.session";
-var LAST_EMAIL_KEY = "mylife.lastEmail";
+var busy = false;
+var mode = "signin"; // or "signup"
+var auth = null;
 
 function $(id) { return document.getElementById(id); }
 
-// ---------- Accounts ----------
-function loadUsers() {
-  try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
-  catch (e) { return {}; }
-}
-function saveUsers(users) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
-}
-
-// Hash with SHA-256 + a random salt when Web Crypto is available.
-// Older browsers (including the BB10 WebView) fall back to storing the
-// password in plain text, which is another reason this is demo-only.
-function hashPassword(password, salt) {
-  if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-    var data = new TextEncoder().encode(salt + ":" + password);
-    return window.crypto.subtle.digest("SHA-256", data).then(function (buf) {
-      var bytes = new Uint8Array(buf);
-      var hex = "";
-      for (var i = 0; i < bytes.length; i++) {
-        hex += ("0" + bytes[i].toString(16)).slice(-2);
-      }
-      return "sha256:" + hex;
-    });
+// ---------- Firebase setup ----------
+function initFirebase() {
+  var cfg = window.MYLIFE_FIREBASE_CONFIG;
+  if (!cfg || cfg.apiKey.indexOf("PASTE") === 0) {
+    showError("Firebase is not configured yet. Add your config to firebase-config.js.");
+    return false;
   }
-  return Promise.resolve("plain:" + password);
+  if (!firebase.apps.length) { firebase.initializeApp(cfg); }
+  auth = firebase.auth();
+  return true;
 }
 
-function randomSalt() {
-  var s = "";
-  for (var i = 0; i < 16; i++) { s += Math.floor(Math.random() * 16).toString(16); }
-  return s;
+// ---------- Screens ----------
+var SCREENS = ["loading-screen", "auth-screen", "home-screen", "detail-screen"];
+
+function showScreen(id) {
+  SCREENS.forEach(function (s) { $(s).classList.toggle("hidden", s !== id); });
+  window.scrollTo(0, 0);
 }
 
 // ---------- Auth screen ----------
-var mode = "signin"; // or "signup"
-var busy = false;
-
 function setMode(next) {
   mode = next;
   var signup = mode === "signup";
@@ -53,22 +37,50 @@ function setMode(next) {
   $("auth-switch-text").textContent = signup ? "Have an account?" : "No account?";
   $("auth-switch").textContent = signup ? "Sign in" : "Create one";
   $("auth-password").autocomplete = signup ? "new-password" : "current-password";
+  $("forgot-row").classList.toggle("hidden", signup);
   showError("");
+  showInfo("");
 }
 
 function showError(msg) { $("auth-error").textContent = msg; }
+function showInfo(msg) { $("auth-info").textContent = msg; }
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// Turn Firebase error codes into plain messages.
+function friendlyError(err) {
+  var code = err && err.code ? err.code : "";
+  var map = {
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/email-already-in-use": "An account with that email already exists.",
+    "auth/weak-password": "Password must be at least 6 characters.",
+    "auth/invalid-credential": "Wrong email or password.",
+    "auth/wrong-password": "Wrong email or password.",
+    "auth/user-not-found": "Wrong email or password.",
+    "auth/too-many-requests": "Too many attempts. Please wait a few minutes and try again.",
+    "auth/network-request-failed": "No connection. Check your internet and try again.",
+    "auth/unauthorized-domain": "This website is not allowed in Firebase yet. Add it under Authentication → Settings → Authorized domains."
+  };
+  return map[code] || "Something went wrong. Please try again.";
+}
+
+function setBusy(on) {
+  busy = on;
+  $("auth-submit").disabled = on;
+}
+
 function handleAuth(e) {
   e.preventDefault();
-  if (busy) return;
+  if (busy || !auth) return;
 
   var name = $("auth-name").value.trim();
-  var email = $("auth-email").value.trim().toLowerCase();
+  var email = $("auth-email").value.trim();
   var password = $("auth-password").value;
+
+  showError("");
+  showInfo("");
 
   if (!isValidEmail(email)) { showError("Enter a valid email address."); return; }
   if (!password) { showError("Enter your password."); return; }
@@ -77,76 +89,52 @@ function handleAuth(e) {
     return;
   }
 
-  var users = loadUsers();
-  busy = true;
-  $("auth-submit").disabled = true;
+  setBusy(true);
 
   if (mode === "signup") {
-    if (users[email]) {
-      finishAuth(false, "An account with that email already exists.");
-      return;
-    }
-    var salt = randomSalt();
-    hashPassword(password, salt).then(function (hash) {
-      users[email] = { name: name || email.split("@")[0], salt: salt, hash: hash };
-      saveUsers(users);
-      startSession(email);
-      finishAuth(true);
-    });
+    auth.createUserWithEmailAndPassword(email, password)
+      .then(function (cred) {
+        var displayName = name || email.split("@")[0];
+        return cred.user.updateProfile({ displayName: displayName }).then(function () {
+          return cred.user;
+        });
+      })
+      .then(function () { setBusy(false); })
+      .catch(function (err) {
+        setBusy(false);
+        showError(friendlyError(err));
+      });
   } else {
-    var user = users[email];
-    if (!user) {
-      finishAuth(false, "Wrong email or password.");
-      return;
-    }
-    hashPassword(password, user.salt || "").then(function (hash) {
-      if (hash === user.hash) {
-        startSession(email);
-        finishAuth(true);
-      } else {
-        finishAuth(false, "Wrong email or password.");
-      }
-    });
+    auth.signInWithEmailAndPassword(email, password)
+      .then(function () { setBusy(false); })
+      .catch(function (err) {
+        setBusy(false);
+        showError(friendlyError(err));
+      });
   }
 }
 
-function finishAuth(ok, msg) {
-  busy = false;
-  $("auth-submit").disabled = false;
-  if (!ok) { showError(msg); }
+function sendReset(e) {
+  e.preventDefault();
+  var email = $("auth-email").value.trim();
+  showError("");
+  showInfo("");
+  if (!isValidEmail(email)) {
+    showError("Type your email above first, then tap Forgot password again.");
+    return;
+  }
+  auth.sendPasswordResetEmail(email)
+    .then(function () { showInfo("If an account exists for that email, a reset link is on its way."); })
+    .catch(function (err) { showError(friendlyError(err)); });
 }
 
-function startSession(email) {
-  localStorage.setItem(SESSION_KEY, email);
-  localStorage.setItem(LAST_EMAIL_KEY, email);
-  showHome(email);
-}
-
-function signOut() {
-  localStorage.removeItem(SESSION_KEY);
-  $("auth-password").value = "";
-  showScreen("auth-screen");
-  setMode("signin");
-}
-
-// ---------- Screens ----------
-var SCREENS = ["auth-screen", "home-screen", "detail-screen"];
-
-function showScreen(id) {
-  SCREENS.forEach(function (s) {
-    $(s).classList.toggle("hidden", s !== id);
-  });
-  window.scrollTo(0, 0);
-}
-
-function showHome(email) {
-  var user = loadUsers()[email];
-  $("user-name").textContent = user ? user.name : email;
+// ---------- Home and features ----------
+function showHome(user) {
+  $("user-name").textContent = user.displayName || user.email;
   showScreen("home-screen");
   send("core.status");
 }
 
-// Each feature's detail screen. Text is written for the empty state.
 var FEATURES = {
   core:  { title: "Core",  icon: "\u21BB", heading: "Sync is not set up yet",
            text: "Core will keep your MyLife data up to date across your devices." },
@@ -211,6 +199,8 @@ $("auth-switch").addEventListener("click", function (e) {
   setMode(mode === "signin" ? "signup" : "signin");
 });
 
+$("forgot-link").addEventListener("click", sendReset);
+
 $("toggle-password").addEventListener("click", function () {
   var input = $("auth-password");
   var showing = input.type === "text";
@@ -219,8 +209,13 @@ $("toggle-password").addEventListener("click", function () {
   this.setAttribute("aria-label", showing ? "Show password" : "Hide password");
 });
 
-$("signout").addEventListener("click", signOut);
-$("back").addEventListener("click", function () { showScreen("home-screen"); });
+$("signout").addEventListener("click", function () {
+  auth.signOut();
+});
+
+$("back").addEventListener("click", function () {
+  showScreen("home-screen");
+});
 
 Array.prototype.forEach.call(document.querySelectorAll(".tile"), function (tile) {
   tile.addEventListener("click", function () {
@@ -229,12 +224,20 @@ Array.prototype.forEach.call(document.querySelectorAll(".tile"), function (tile)
 });
 
 // ---------- Start ----------
-var lastEmail = localStorage.getItem(LAST_EMAIL_KEY);
-if (lastEmail) { $("auth-email").value = lastEmail; }
-
-var session = localStorage.getItem(SESSION_KEY);
-if (session && loadUsers()[session]) {
-  showHome(session);
+if (typeof firebase === "undefined") {
+  showScreen("auth-screen");
+  showError("Could not load Firebase. Check your internet connection or use a modern browser.");
+} else if (initFirebase()) {
+  // Keeps the user signed in across reloads and reacts to sign-in/out.
+  auth.onAuthStateChanged(function (user) {
+    if (user) {
+      showHome(user);
+    } else {
+      $("auth-password").value = "";
+      showScreen("auth-screen");
+      setMode("signin");
+    }
+  });
 } else {
   showScreen("auth-screen");
   setMode("signin");

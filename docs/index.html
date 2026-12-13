@@ -10,7 +10,7 @@
 <body>
 
   <!-- Sign in / sign up -->
-  <section id="auth-screen" class="screen">
+  <section id="auth-screen" class="screen hidden">
     <div class="auth-box">
       <div class="logo" aria-hidden="true">&#9729;</div>
       <h1>MyLife</h1>
@@ -30,9 +30,17 @@
         <span id="auth-switch-text">No account?</span>
         <a href="#" id="auth-switch">Create one</a>
       </p>
+      <p class="switch" id="forgot-row">
+        <a href="#" id="forgot-link">Forgot password?</a>
+      </p>
       <p id="auth-error" class="error" role="alert"></p>
-      <p class="demo-note">Demo mode: accounts are stored in this browser only.</p>
+      <p id="auth-info" class="info"></p>
     </div>
+  </section>
+
+  <!-- Loading -->
+  <section id="loading-screen" class="screen">
+    <div class="loading"><div class="logo" aria-hidden="true">&#9729;</div></div>
   </section>
 
   <!-- Home -->
@@ -89,6 +97,10 @@
     </main>
   </section>
 
+  <!-- Firebase (pinned version) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
